@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="home-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">School Management <span class="highlight">Automated</span></h1>
+            <p class="hero-description">
+                Experience the future of education administration. Automatically generate optimal timetables,
+                manage student performance, and create insightful bulletins with a single click.
+            </p>
+            <div class="hero-actions">
+                <a href="#features" class="btn btn-primary">Discover Features</a>
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('home_note_students', id=session.get('user_id')) }}" class="btn btn-secondary">Go to
+                    Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Login Now</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-image-wrapper">
+            <img src="{{ url_for('static', filename='images/hero.png') }}" alt="Automated Timetable Creation"
+                class="hero-image">
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <h2 class="section-title">Why Choose Us?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Smart Timetables</h3>
+                <p>AI-driven scheduling that resolves conflicts and optimizes resource allocation instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Instant Bulletins</h3>
+                <p>Generate comprehensive student reports (bulletins) in seconds. Download as PDF with one click.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍🏫</div>
+                <h3>Teacher & Admin Portals</h3>
+                <p>Dedicated dashboards for teachers to manage grades and admins to oversee the entire institution.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

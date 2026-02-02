@@ -1,0 +1,102 @@
+<!-- edit_record.html  -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+<body onload="toggleGroupInput()">    
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+<div class="formbold-main-wrapper">
+  <div class="formbold-form-wrapper">
+    <form action="" method="POST">
+      <div class="formbold-flex">
+        <div class="formbold-column">
+          <!-- Subject Field -->
+          <div>
+            <label for="subject_id" class="formbold-form-label">Nom du module</label>
+            <select name="subject_id" id="subject_id" class="formbold-form-input">
+              <option value="" disabled selected>Choisir un module</option>
+              {% for subject in subjects %}
+              <option value="{{ subject.subject_id }}" {% if subject.subject_id == record.subject_id %} selected {% endif %}>
+                  {{ subject.subject_name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <!-- Room Field -->
+          <div>
+            <input type="text" placeholder="Salle" name="salle" id="salle" value="{{ record.salle }}" class="formbold-form-input" required />
+          </div>
+  
+          <!-- Day of Session -->
+          <div>
+            <label for="jour" class="formbold-form-label">Jour de séance</label>
+            <select id="jour" name="jour" class="formbold-form-input">
+              <option value="lundi" {% if record.jour == 'lundi' %} selected {% endif %}>Lundi</option>
+              <option value="mardi" {% if record.jour == 'mardi' %} selected {% endif %}>Mardi</option>
+              <option value="mercredi" {% if record.jour == 'mercredi' %} selected {% endif %}>Mercredi</option>
+              <option value="jeudi" {% if record.jour == 'jeudi' %} selected {% endif %}>Jeudi</option>
+              <option value="vendredi" {% if record.jour == 'vendredi' %} selected {% endif %}>Vendredi</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="formbold-column">
+          <!-- Type of Session -->
+          <div class="formbold-mb-6">
+            <label for="course_type" class="formbold-form-label">Type de séance?</label>
+            <div class="formbold-radio-flex">
+              <label class="formbold-radio-label">
+                <input type="radio" name="course_type" value="cours" class="formbold-input-radio" {% if record.course_type == 'cours' %} checked {% endif %} onclick="toggleGroupInput()"/>
+                Cours
+              </label>
+              <label class="formbold-radio-label">
+                <input type="radio" name="course_type" value="TD" class="formbold-input-radio" {% if record.course_type == 'TD' %} checked {% endif %} onclick="toggleGroupInput()"/>
+                TD
+              </label>
+              <label class="formbold-radio-label">
+                <input type="radio" name="course_type" value="TP" class="formbold-input-radio" {% if record.course_type == 'TP' %} checked {% endif %} onclick="toggleGroupInput()" />
+                TP
+              </label>
+            </div>
+          </div>
+          <div id="groupInput" class="{% if record.course_type == 'TP' %}show{% else %}hide{% endif %}">
+            <label for="group" class="formbold-form-label">Choisir un groupe</label>
+            <select name="group" id="group" class="formbold-form-input">
+              <option value="grp1" {% if record.groupe == 'grp1' %} selected {% endif %}>Groupe 1</option>
+              <option value="grp2" {% if record.groupe == 'grp2' %} selected {% endif %}>Groupe 2</option>
+            </select>
+          </div>
+          <!-- Course Start Time -->
+          <div class="formbold-mb-6">
+            <label for="course_time_start" class="formbold-form-label">Début de séance</label>
+            <select id="course_time_start" name="course_time_start" class="formbold-form-input">
+              <option value="8H30" {% if record.course_time == '08:30:00' %} selected {% endif %}>8H30</option>
+              <option value="10H30" {% if record.course_time == '10:30:00' %} selected {% endif %}>10H30</option>
+              <option value="14H30" {% if record.course_time == '14:30:00' %} selected {% endif %}>14H30</option>
+              <option value="16H30" {% if record.course_time == '16:30:00' %} selected {% endif %}>16H30</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Submit Button -->
+      <button class="formbold-btn">Update Record</button>
+    </form>
+  </div>
+</div>
+
+<script>
+    function toggleGroupInput() {
+        const typeSeance = document.querySelector('input[name="course_type"]:checked').value;
+        const groupInput = document.getElementById('groupInput');
+
+        if (typeSeance === "TP") {
+            groupInput.style.display = "block";
+        } else {
+            groupInput.style.display = "none";
+            document.getElementById('group').value = ""; // Clear group selection
+        }
+    }
+</script>
+{% endblock %}

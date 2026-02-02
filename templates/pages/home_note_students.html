@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6 text-center text-indigo-600">Classes Information</h1>
+
+<div class="overflow-x-auto">
+    <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
+        <thead class="bg-black">
+            <tr>
+                <th class="px-4 py-2 text-left text-white">Class ID</th>
+                <th class="px-4 py-2 text-left text-white">Class Name</th>
+                <th class="px-4 py-2 text-left text-white">Section</th>
+                <th class="px-4 py-2 text-left text-white">Level</th>
+                <th class="px-4 py-2 text-left text-white">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for class in classes %}
+            <tr class="hover:bg-gray-100 border-t border-gray-200">
+                <td class="px-4 py-2 font-medium text-gray-700">{{ class.class_id }}</td>
+                <td class="px-4 py-2">{{ class.class_name }}</td>
+                <td class="px-4 py-2">{{ class.section }}</td>
+                <td class="px-4 py-2">{{ class.level }}</td>
+                <td class="px-4 py-2">
+                    <div class="flex space-x-6">
+                        <a href="/emploi/{{ class.class_id }}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">timetabel</a>
+                        <!-- View Students Button -->
+                        <a href="/student/{{ class.class_id }}" class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">View Students</a>
+
+                        <!-- View Notes Button -->
+                        <a href="/module/{{ class.class_id }}" class="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">View Notes</a>
+
+                        <!-- PDF Button -->
+                        <a href="#" 
+                           class="focus:outline-none text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 dark:bg-purple-600 dark:hover:bg-purple-700 dark:focus:ring-purple-900 pdf-button"
+                           data-class-name="{{ class.class_name }}">PDF</a>
+                    </div> 
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Form for Generating PDF -->
+<form method="POST" action="/generate_pdf" class="mt-6" id="pdfForm">
+    <div class="mb-4">
+        <label for="class_name" class="block text-gray-700 font-medium">Class Name:</label>
+        <select id="class_name" name="class_name" class="w-full border rounded-lg px-3 py-2">
+            {% for class in classes %}
+            <option value="{{ class.class_name }}">{{ class.class_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="mb-4">
+        <label for="semester" class="block text-gray-700 font-medium">Semester:</label>
+        <select id="semester" name="semester" class="w-full border rounded-lg px-3 py-2">
+            <option value="Semester 1">Semester 1</option>
+            <option value="Semester 2">Semester 2</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        Generate PDF
+    </button> 
+</form>
+
+<!-- Section to display PDF generation result -->
+<div id="response" class="mt-6"></div>
+
+
+<div class="bg-gray-100 rounded-lg p-6 max-w-xl mx-auto shadow-lg">
+    <h3 class="text-2xl font-bold text-gray-800 mb-4">Emploi du temps</h3>
+    <p class="text-gray-700 mb-4 flex items-center">
+        <span class="mr-2">file:///C:/Users/HP/Desktop/school_management/output/student_report_1.pdf</span>
+        <button id="copyButton" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            Copier le lien
+        </button>
+    </p>
+</div>
+
+
+
+
+<script>
+    document.getElementById('copyButton').addEventListener('click', function() {
+        const text = document.querySelector('p span').innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            alert('Lien copié!');
+        }, function() {
+            alert('Échec de la copie');
+        });
+    });
+
+        // JavaScript to handle form submission and display the result without page refresh
+        document.getElementById("pdfForm").onsubmit = function(event) {
+            event.preventDefault();  // Prevent form from submitting
+
+            let formData = new FormData(event.target);
+
+            fetch('/generate_pdf', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                // Wait for 2 seconds before displaying the result
+                setTimeout(() => {
+                    // Show response in the current page
+                    document.getElementById('response').innerHTML = data;
+                }, 2000); // 2-second delay
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        };
+    
+</script>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flex justify-between items-center">
+    <h2 class="font-semibold text-xl text-customBlue leading-tight rounded">
+        Add New Module
+    </h2>
+    <a href="/module" class="bg-gray-600 py-1 px-3 text-white rounded shadow transition-all">
+        Back to Modules
+    </a>
+</div>
+
+<div class="py-4">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-4 text-gray-900">
+                <form action="/module/new" method="POST">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="col-span-1">
+                            <label for="module_name" class="block text-sm font-medium text-gray-700">Module Name</label>
+                            <input type="text" name="module_name" id="module_name" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" required>
+                        </div>
+
+                        <div class="col-span-1">
+                            <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea name="description" id="description" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" rows="4" required></textarea>
+                        </div>
+
+                        <div class="col-span-1">
+                            <label for="semester" class="block text-sm font-medium text-gray-700">Semester</label>
+                            <input type="text" name="semester" id="semester" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" required>
+                        </div>
+
+                        <div class="col-span-1">
+                            <label for="class_id" class="block text-sm font-medium text-gray-700">Class</label>
+                            <select name="class_id" id="class_id" class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
+                                <option value="">Select Class</option>
+                                {% for class in classes %}
+                                   <option value="{{ class.class_id }}">{{ class.class_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button type="submit" class="bg-green-600 text-white py-2 px-4 rounded shadow">
+                            Save Module
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

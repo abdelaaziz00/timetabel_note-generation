@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-8 bg-white shadow-md rounded-lg p-6">
+    <h2 class="text-2xl font-bold mb-6 text-gray-700">Create Student Subject Information</h2>
+
+    {% if error %}
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form action="/notes/new" method="POST" class="space-y-6">
+        <!-- Student -->
+        <div class="space-y-2">
+            <label for="student_id" class="block text-gray-600 font-medium">Student:</label>
+            <select id="student_id" name="student_id" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+                <option value="">Select a Student</option>
+                {% for student in students %}
+                    <option value="{{ student.student_id }}">{{ student.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Subject -->
+        <div class="space-y-2">
+            <label for="subject_id" class="block text-gray-600 font-medium">Subject:</label>
+            <select id="subject_id" name="subject_id" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+                <option value="">Select a Subject</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject.subject_id }}">{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Controle -->
+        <div class="space-y-2">
+            <label for="Controle" class="block text-gray-600 font-medium">Controle:</label>
+            <input type="text" id="Controle" name="Controle" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+        </div>
+
+        <!-- Final Exam -->
+        <div class="space-y-2">
+            <label for="Exam" class="block text-gray-600 font-medium">Final Exam:</label>
+            <input type="text" id="Exam" name="Exam" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+        </div>
+
+        <!-- TP -->
+        <div class="space-y-2">
+            <label for="Tp" class="block text-gray-600 font-medium">TP:</label>
+            <input type="text" id="Tp" name="Tp" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+        </div>
+
+        <!-- Percentages -->
+        <div class="space-y-2">
+            <label for="controle_percentage" class="block text-gray-600 font-medium">Controle Percentage:</label>
+            <input type="number" id="controle_percentage" name="controle_percentage" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" step="0.01" required>
+        </div>
+
+        <div class="space-y-2">
+            <label for="final_exam_percentage" class="block text-gray-600 font-medium">Final Exam Percentage:</label>
+            <input type="number" id="final_exam_percentage" name="final_exam_percentage" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" step="0.01" required>
+        </div>
+
+        <div class="space-y-2">
+            <label for="tp_percentage" class="block text-gray-600 font-medium">TP Percentage:</label>
+            <input type="number" id="tp_percentage" name="tp_percentage" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" step="0.01" required>
+        </div>
+
+        <!-- Presance -->
+        <div class="space-y-2">
+            <label for="Presance" class="block text-gray-600 font-medium">Presance:</label>
+            <input type="text" id="Presance" name="Presance" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" required>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-300">Create</button>
+    </form>
+</div>
+{% endblock %}

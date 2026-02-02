@@ -1,0 +1,49 @@
+
+<!--admin.html-->
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="max-w-6xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
+        <h1 class="text-3xl font-semibold text-center mb-6">Liste des Administrateurs</h1>
+
+        <!-- Display Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul>
+                    {% for category, message in messages %}
+                        <li class="alert alert-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <a href="{{ url_for('add_admin') }}" class="inline-block mb-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">Ajouter un administrateur</a>
+        <table class="min-w-full table-auto border-collapse">
+            <thead>
+                <tr class="bg-gray-100 text-left">
+                    <th class="px-4 py-2 border-b text-sm font-semibold text-gray-700">ID</th>
+                    <th class="px-4 py-2 border-b text-sm font-semibold text-gray-700">Nom</th>
+                    <th class="px-4 py-2 border-b text-sm font-semibold text-gray-700">Email</th>
+                    <th class="px-4 py-2 border-b text-sm font-semibold text-gray-700">Téléphone</th>
+                    <th class="px-4 py-2 border-b text-sm font-semibold text-gray-700">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin in admins %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-2 border-b text-sm text-gray-700">{{ admin[0] }}</td>  <!-- admin_id -->
+                    <td class="px-4 py-2 border-b text-sm text-gray-700">{{ admin[1] }}</td>  <!-- admin_name -->
+                    <td class="px-4 py-2 border-b text-sm text-gray-700">{{ admin[2] }}</td>  <!-- admin_email -->
+                    <td class="px-4 py-2 border-b text-sm text-gray-700">{{ admin[3] }}</td>  <!-- admin_phone -->
+                    <td class="px-4 py-2 border-b text-sm">
+                        <a href="{{ url_for('edit_admin', admin_id=admin[0]) }}" class="inline-block px-4 py-2 text-white bg-yellow-500 hover:bg-yellow-600 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-300">Modifier</a>
+                        <form action="{{ url_for('delete_admin', admin_id=admin[0]) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="ml-2 inline-block px-4 py-2 text-white bg-red-600 hover:bg-red-700 rounded-md focus:outline-none focus:ring-2 focus:ring-red-300">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+
+<!--admin_form.html-->
+{% extends "layout.html" %}
+
+{% block content %}
+    <div class="max-w-lg mx-auto mt-10 p-8 border rounded-lg shadow-lg bg-white">
+        <h1 class="text-3xl font-semibold text-center mb-6">{{ action }} un administrateur</h1>
+        <form method="POST">
+            <div class="mb-4">
+                <label for="name" class="block text-lg font-medium text-gray-700">Nom</label>
+                <input type="text" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" id="name" name="name" value="{{ admin[1] if admin else '' }}" required>
+            </div>
+            <div class="mb-4">
+                <label for="email" class="block text-lg font-medium text-gray-700">Email</label>
+                <input type="email" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" id="email" name="email" value="{{ admin[2] if admin else '' }}" required>
+            </div>
+            <div class="mb-4">
+                <label for="phone_number" class="block text-lg font-medium text-gray-700">Téléphone</label>
+                <input type="text" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" id="phone_number" name="phone_number" value="{{ admin[3] if admin else '' }}" required>
+            </div>
+            <div class="mb-6">
+                <label for="password" class="block text-lg font-medium text-gray-700">Mot de passe</label>
+                <input type="password" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" id="password" name="password" value="{{ admin[4] if admin else '' }}" required>
+            </div>
+            <button type="submit" class="w-full py-3 px-6 text-white bg-blue-600 hover:bg-blue-700 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-300">Enregistrer</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flex justify-between items-center">
+    <h2 class="font-semibold text-xl text-customBlue leading-tight rounded">
+        Modules
+    </h2>
+    <a href="/module/new" class="bg-green-600 py-1 px-3 text-white rounded shadow transition-all">
+        New Module
+    </a>
+</div>
+
+<!-- Modules List -->
+<div class="py-4">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-4 text-gray-900">
+                <div class="overflow-auto">
+                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                        <thead class="text-xs text-gray-100 uppercase bg-customGray dark:bg-gray-700 dark:text-gray-400 border-b-2 border-gray-500">
+                            <tr class="text-nowrap">
+                                <th class="px-3 py-2">
+                                </th>
+                                <th class="px-3 py-2">
+                                </th>
+                                <th class="px-3 py-2"></th>
+                                <th class="px-3 py-2"></th>
+                                <th class="px-3 py-2"></th>
+                                <th class="px-3 py-2"></th>
+                              
+                             
+                                
+                                
+                            </tr>
+                        </thead>
+                        <thead class="text-xs text-gray-700 uppercase bg-customGray2 dark:bg-customGray2 dark:text-gray-400 border-b-2 border-gray-500">
+                            <tr>
+                                <th class="px-3 py-2">ID</th>
+                                <th class="px-3 py-2">Class</th>
+                                <th class="px-3 py-2">Module Name</th>
+                                <th class="px-3 py-2">Description</th>
+                                <th class="px-3 py-2">Semester</th>
+                                <th class="px-3 py-2 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for module in modules %}
+                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <td class="px-3 py-2">{{ module.module_id }}</td>
+                                <td class="px-3 py-2">{{ module.class_name }}</td>
+                                <td class="px-3 py-2">{{ module.module_name }}</td>
+                                <td class="px-3 py-2">{{ module.description }}</td>
+                                <td class="px-3 py-2">{{ module.semester }}</td>
+                                <td class="px-3 py-2 text-right">
+                                    <a href="{{ url_for('edit_module', module_id=module.module_id) }}" class="font-medium text-blue-600 hover:underline mx-1">Edit</a>
+                                    <a href="{{ url_for('delete_module', module_id=module.module_id) }}" class="font-medium text-red-600 hover:underline mx-1">
+                                        Delete
+                                    </a>
+                                    <a href="/subjects/{{ module.module_id }}" class="font-medium text-black hover:underline mx-1">subjects</a>
+                                    
+                                    
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="mt-4">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

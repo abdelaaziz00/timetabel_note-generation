@@ -1,0 +1,210 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+
+<div class="container">
+    <!-- Form on the Left -->
+    <div class="formbold-form-wrapper">
+        <form action="" method="POST">
+            <!-- Name Field -->
+            <div class="formbold-mb-6">
+                <label for="name" class="formbold-form-label">Nom</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="formbold-form-input" 
+                    placeholder="Nom complet" 
+                    required 
+                />
+            </div>
+
+            <!-- Email Field -->
+            <div class="formbold-mb-6">
+                <label for="email" class="formbold-form-label">Email</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="formbold-form-input" 
+                    placeholder="Adresse email" 
+                    required 
+                />
+            </div>
+
+            <!-- Phone Number Field -->
+            <div class="formbold-mb-6">
+                <label for="phone_number" class="formbold-form-label">Numéro de téléphone</label>
+                <input 
+                    type="tel" 
+                    id="phone_number" 
+                    name="phone_number" 
+                    class="formbold-form-input" 
+                    placeholder="Numéro de téléphone" 
+                    pattern="[0-9]{10}" 
+                    required 
+                />
+            </div>
+
+            <!-- Password Field -->
+            <div class="formbold-mb-6">
+                <label for="password" class="formbold-form-label">Mot de passe</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="formbold-form-input" 
+                    placeholder="Mot de passe" 
+                    minlength="8" 
+                    required 
+                />
+            </div>
+
+            <!-- Submit Button -->
+            <div class="formbold-btn-wrapper">
+                <button class="formbold-btn" type="submit">Ajouter</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Teacher Table on the Right -->
+    <div class="formbold-table-wrapper">
+        <h2>Liste des Enseignants et Matières</h2>
+        <table class="formbold-table">
+            <thead>
+                <tr>
+                    <th>Nom de l'enseignant</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ teacher.teacher_name }}</td>
+                    <td>{{ teacher.teacher_email }}</td>
+                    <td>{{ teacher.teacher_phone }}</td>
+                    <td>
+                        <div class="action-links">
+                            <a href="{{ url_for('edit_teacher', teacher_id=teacher.teacher_id) }}" class="edit-link">Modifier</a> |
+                            <a href="{{ url_for('delete_teacher', teacher_id=teacher.teacher_id) }}" class="delete-link">Supprimer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* Container for form and table */
+    .container {
+        display: flex;
+        justify-content: space-between; /* Aligns items side by side */
+        gap: 20px;
+    }
+
+    /* Form container styling */
+    .formbold-form-wrapper {
+        max-width: 400px; /* Form width */
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Form input and label styling */
+    .formbold-mb-6 {
+        margin-bottom: 20px;
+    }
+
+    .formbold-form-label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .formbold-form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    /* Button styling */
+    .formbold-btn-wrapper {
+        text-align: left;
+    }
+
+    .formbold-btn {
+        background-color: #7a5cff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .formbold-btn:hover {
+        background-color: #6746cc;
+    }
+
+    /* Table container styling */
+    .formbold-table-wrapper {
+        flex: 1; /* Table takes the remaining space */
+        margin-top: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 22px;
+        color: #333;
+    }
+
+    /* Table styling */
+    .formbold-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .formbold-table th, .formbold-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+
+    .formbold-table th {
+        background-color: #7a5cff;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .formbold-table tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    .formbold-table tr:hover {
+        background-color: #ddd;
+    }
+
+    /* Action link styles */
+    .action-links a {
+        color: #7a5cff;
+        text-decoration: none;
+    }
+
+    .action-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+{% endblock %}

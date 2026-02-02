@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<body onload="toggleGroupInput()">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+  <div class="formbold-main-wrapper">
+    <div class="formbold-form-wrapper">
+      <form action="" method="POST">
+        <div class="formbold-flex">
+          <div class="formbold-column">
+            <!-- Subject Field -->
+            <div>
+              <label for="subject_id" class="formbold-form-label">Nom du module</label>
+              <select name="subject_id" id="subject_id" class="formbold-form-input">
+                <option value="" disabled selected>Choisir un module</option>
+                {% for subject in subjects %}
+                  <option value="{{ subject.subject_id }}">{{ subject.subject_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Room Field -->
+            <div>
+              <input type="text" placeholder="Salle" name="salle" id="salle" class="formbold-form-input" />
+            </div>
+
+            <!-- Day of Session -->
+            <div>
+              <label for="jour" class="formbold-form-label">Jour de séance</label>
+              <select id="jour" name="jour" class="formbold-form-input">
+                <option value="lundi">Lundi</option>
+                <option value="mardi">Mardi</option>
+                <option value="mercredi">Mercredi</option>
+                <option value="jeudi">Jeudi</option>
+                <option value="vendredi">Vendredi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="formbold-column">
+            <!-- Type of Session -->
+            <div class="formbold-mb-6">
+              <label for="course_type" class="formbold-form-label">Type de séance?</label>
+              <div class="formbold-radio-flex">
+                <label class="formbold-radio-label">
+                  <input type="radio" name="course_type" value="cours" class="formbold-input-radio" onclick="toggleGroupInput()"/>
+                  Cours
+                </label>
+                <label class="formbold-radio-label">
+                  <input type="radio" name="course_type" value="TD" class="formbold-input-radio" onclick="toggleGroupInput()"/>
+                  TD
+                </label>
+                <label class="formbold-radio-label">
+                  <input type="radio" name="course_type" value="TP" class="formbold-input-radio" onclick="toggleGroupInput()"/>
+                  TP
+                </label>
+              </div>
+            </div>
+
+            <!-- Group Input (only shown for TP) -->
+            <div id="groupInput" style="display: none;">
+              <label for="group" class="formbold-form-label">Choisir un groupe</label>
+              <select name="group" id="group" class="formbold-form-input">
+                <option value="" disabled selected>Choisir un groupe</option>
+                <option value="grp1">Groupe 1</option>
+                <option value="grp2">Groupe 2</option>
+              </select>
+            </div>
+
+            <!-- Course Start Time -->
+            <div class="formbold-mb-6">
+              <label for="course_time_start" class="formbold-form-label">Début de séance</label>
+              <select id="course_time_start" name="course_time_start" class="formbold-form-input">
+                <option value="8H30">8H30</option>
+                <option value="10H30">10H30</option>
+                <option value="14H30">14H30</option>
+                <option value="16H30">16H30</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="formbold-btn">Submit</button>
+      </form>
+    </div>
+    
+  </div>
+  
+
+  <!-- Class Schedule Table -->
+  <div class="class-schedule-table">
+    <h2>Emploi du temps</h2>
+    <table border="1" cellpadding="5">
+      <thead>
+        <tr>
+          <th>Nom de la classe</th>
+          <th>Semestre</th>
+          <th>Module</th>
+          <th>Enseignant</th>
+          <th>Jour</th>
+          <th>Type de séance</th>
+          <th>Heure de début</th>
+          <th>Salle</th>
+          <th>Groupe</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for schedule in class_schedule %}
+          <tr>
+            <td>{{ schedule.class_name }}</td>
+            <td>{{ schedule.semester }}</td>
+            <td>{{ schedule.subject_name }}</td>
+            <td>{{ schedule.teacher_name }}</td>
+            <td>{{ schedule.day }}</td>
+            <td>{{ schedule.course_type }}</td>
+            <td>{{ schedule.course_time }}</td>
+            <td>{{ schedule.room }}</td>
+            <td>{{ schedule.group }}</td>
+            <td>
+              <!-- Action Buttons for Edit and Delete -->
+              <a href="{{ url_for('edit_record', record_id=schedule.time_table_id) }}">Edit</a> |
+              <a href="{{ url_for('delete_record', record_id=schedule.time_table_id) }}" onclick="return confirm('Are you sure you want to delete this record?');">Delete</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="10" style="text-align: center;">Aucune donnée disponible</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+
+
+    <div class="download-link">
+      <h3 class="download-title">Emploi du temps</h3>
+      {% if filename %}
+      <p class="download-path">
+          <a href="{{ url_for('download_file', filename=filename) }}" target="_blank">Télécharger le PDF</a>
+      </p>
+      {% else %}
+      <p class="download-path">Aucun emploi du temps disponible.</p>
+      {% endif %}
+    </div>
+    
+
+  
+
+  
+
+  <script>
+    function toggleGroupInput() {
+      const typeSeance = document.querySelector('input[name="course_type"]:checked')?.value;
+      const groupInput = document.getElementById('groupInput');
+
+      if (typeSeance === "TP") {
+        groupInput.style.display = "block";
+      } else {
+        groupInput.style.display = "none";
+        document.getElementById('group').value = ""; // Clear group selection
+      }
+    }
+  </script>
+
+</body>
+{% endblock %}

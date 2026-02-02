@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<div class="formbold-form-wrapper">
+    <form action="" method="POST">
+        <!-- Name Field -->
+        <div class="formbold-mb-6">
+            <label for="name" class="formbold-form-label">Nom</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                class="formbold-form-input" 
+                value="{{ teacher.name }}" 
+                required 
+            />
+        </div>
+
+        <!-- Email Field -->
+        <div class="formbold-mb-6">
+            <label for="email" class="formbold-form-label">Email</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                class="formbold-form-input" 
+                value="{{ teacher.email }}" 
+                required 
+            />
+        </div>
+
+        <!-- Phone Number Field -->
+        <div class="formbold-mb-6">
+            <label for="phone_number" class="formbold-form-label">Numéro de téléphone</label>
+            <input 
+                type="tel" 
+                id="phone_number" 
+                name="phone_number" 
+                class="formbold-form-input" 
+                value="{{ teacher.phone_number }}" 
+                pattern="[0-9]{10}" 
+                required 
+            />
+        </div>
+
+        <!-- Password Field (Optional) -->
+        <div class="formbold-mb-6">
+            <label for="password" class="formbold-form-label">Mot de passe (laisser vide pour conserver le même)</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                class="formbold-form-input" 
+                placeholder="Nouveau mot de passe" 
+            />
+        </div>
+
+        <!-- Submit Button -->
+        <div class="formbold-mb-6">
+            <button class="formbold-btn" type="submit">Mettre à jour</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

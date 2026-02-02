@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-8 bg-white shadow-md rounded-lg p-6">
+    <h2 class="text-2xl font-bold mb-6 text-gray-700">Edit Student</h2>
+
+    {% if error %}
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form action="" method="POST" class="space-y-6">
+        <!-- Student ID -->
+        <div class="space-y-2">
+            <label for="student_id" class="block text-gray-600 font-medium">Student ID:</label>
+            <input type="text" id="student_id" name="student_id" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.student_id }}" required >
+        </div>
+
+        <!-- Name -->
+        <div class="space-y-2">
+            <label for="name" class="block text-gray-600 font-medium">Name:</label>
+            <input type="text" id="name" name="name" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.name }}" required>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="space-y-2">
+            <label for="date_of_birth" class="block text-gray-600 font-medium">Date of Birth:</label>
+            <input type="date" id="date_of_birth" name="date_of_birth" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.date_of_birth }}" required>
+        </div>
+
+        <!-- Email -->
+        <div class="space-y-2">
+            <label for="email" class="block text-gray-600 font-medium">Email:</label>
+            <input type="email" id="email" name="email" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.email }}" required>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="space-y-2">
+            <label for="phone_number" class="block text-gray-600 font-medium">Phone Number:</label>
+            <input type="text" id="phone_number" name="phone_number" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.phone_number }}" required>
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-2">
+            <label for="password" class="block text-gray-600 font-medium">Password (Leave empty to keep current):</label>
+            <input type="text" id="password" name="password" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring focus:ring-blue-300" value="{{ student.password }}" >
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-300">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

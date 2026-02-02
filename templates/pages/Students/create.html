@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
+    <h2 class="text-2xl font-semibold text-customBlue mb-4">Add New Student</h2>
+    <form action="/student/new" method="POST" class="space-y-6">
+        <div>
+            <label for="student_id" class="block text-gray-700 font-medium">Student id</label>
+            <input 
+                type="text" 
+                id="student_id" 
+                name="student_id" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div>
+            <label for="name" class="block text-gray-700 font-medium">Student Name</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div>
+            <label for="date_of_birth" class="block text-gray-700 font-medium">Date of Birth</label>
+            <input 
+                type="date" 
+                id="date_of_birth" 
+                name="date_of_birth" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div>
+            <label for="email" class="block text-gray-700 font-medium">Email</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div>
+            <label for="phone_number" class="block text-gray-700 font-medium">Phone Number</label>
+            <input 
+                type="text" 
+                id="phone_number" 
+                name="phone_number" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div>
+            <label for="password" class="block text-gray-700 font-medium">Password</label>
+            <input 
+                type="text" 
+                id="password" 
+                name="password" 
+                class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-customBlue focus:border-customBlue" 
+                required>
+        </div>
+        <div class="flex justify-end">
+            <button 
+                type="submit" 
+                class="bg-green-600 text-white py-2 px-4 rounded-lg shadow hover:bg-green-700 transition">
+                Add Student
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
