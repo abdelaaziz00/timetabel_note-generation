@@ -1,10 +1,21 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 import mysql.connector
 import os
+import json
+import traceback
+import re
+import time
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 from Database.db import fetch_all_records, execute_query
 import note_result
 import table
 from flask import send_from_directory, Flask, render_template, request, redirect, url_for, flash, jsonify
+from prompts import SYSTEM_PROMPT
+
+load_dotenv()
+
 
 app = Flask(__name__)
 app.secret_key = 'aziz'
@@ -291,12 +302,212 @@ def emploi(id_class_href):
     conn.close()
 
     
+    
     return render_template(
         "pages/emploi/emploi.html",
         class_schedule=class_schedule,
         subjects=subjects,
-        filename=filename
+        filename=filename,
+        id_class=id_class_href # Pass for AI button link
     )
+
+# --- AI AUTOMATION ROUTES ---
+
+@app.route('/ai_setup/<int:class_id>', methods=['GET'])
+def ai_setup(class_id):
+    conn = get_db_connection()
+    try:
+        with conn.cursor(dictionary=True) as cursor:
+            # Fetch class name
+            cursor.execute("SELECT class_name FROM classes WHERE class_id = %s", (class_id,))
+            class_info = cursor.fetchone()
+            if not class_info:
+                flash("Class not found", "error")
+                return redirect(url_for('home'))
+
+            # Fetch subjects for this class
+            query = """
+                SELECT s.subject_id, s.subject_name, t.name as teacher_name
+                FROM subject s
+                JOIN module m ON s.module_id = m.module_id
+                JOIN teatcher t ON s.admin_id2 = t.admin_id2
+                WHERE m.class_id = %s
+            """
+            cursor.execute(query, (class_id,))
+            subjects = cursor.fetchall()
+            
+            return render_template('pages/emploi/ai_setup.html', 
+                                   class_id=class_id, 
+                                   class_name=class_info['class_name'], 
+                                   subjects=subjects)
+    except Exception as e:
+        print(f"Error in AI setup: {e}")
+        return redirect(url_for('emploi', id_class_href=class_id))
+    finally:
+        conn.close()
+
+def fetch_existing_schedule(cursor):
+    # Fetch all existing busy slots
+    query = """
+        SELECT t.jour as day, t.course_time as start_time, s.admin_id2 as teacher_id
+        FROM time_table t
+        JOIN subject s ON t.subject_id = s.subject_id
+    """
+    cursor.execute(query)
+    return cursor.fetchall()
+
+def generate_timetable_with_gemini(api_key, context_data):
+    client = genai.Client(api_key=api_key)
+    prompt = f"""
+    CONTEXT DATA (JSON):
+    {json.dumps(context_data, indent=2, default=str)}
+    
+    TASK:
+    Generate a SQL script to populate the time_table for the specified class.
+    Respect all constraints and existing busy slots.
+    """
+    
+    max_retries = 5
+    for attempt in range(max_retries):
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",  
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    temperature=0.2
+                ),
+                contents=[prompt]
+            )
+            return response.text
+        except Exception as e:
+            error_str = str(e)
+            if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
+                if attempt < max_retries - 1:
+                    # Exponential backoff: 60s, 90s, 135s...
+                    wait_time = 60 * (1.5 ** attempt) 
+                    
+                    # Try to parse explicit retry delay from error message just in case
+                    match = re.search(r"retry in (\d+(\.\d+)?)s", error_str)
+                    if match:
+                        suggested_wait = float(match.group(1)) + 5
+                        if suggested_wait > wait_time:
+                            wait_time = suggested_wait
+                    
+                    print(f"[WARN] Quota exceeded. Waiting {wait_time:.1f}s before retry ({attempt + 1}/{max_retries})...")
+                    time.sleep(wait_time)
+                else:
+                    raise Exception("Quota exceeded even after multiple retries. Please try again later.")
+            else:
+                raise e
+
+
+@app.route('/ai_generate', methods=['POST'])
+def ai_generate_timetable():
+    class_id = request.form.get('class_id')
+    constraints = request.form.get('constraints')
+    
+    # Collect requested hours from form
+    requested_hours_map = {}
+    for key in request.form:
+        if key.startswith("hours_"):
+            subject_id = key.split("_")[1]
+            requested_hours_map[subject_id] = request.form[key]
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        flash("Gemini API Key not found in .env", "error")
+        return redirect(url_for('ai_setup', class_id=class_id))
+
+    conn = get_db_connection()
+    try:
+        with conn.cursor(dictionary=True) as cursor:
+            # 1. Fetch Class Info
+            cursor.execute("SELECT class_id, class_name FROM classes WHERE class_id = %s", (class_id,))
+            selected_class = cursor.fetchone()
+
+            # 2. Fetch Subjects & Teachers
+            query_subj = """
+                SELECT s.subject_id, s.subject_name, s.admin_id2, t.name as teacher_name
+                FROM subject s
+                JOIN module m ON s.module_id = m.module_id
+                JOIN teatcher t ON s.admin_id2 = t.admin_id2
+                WHERE m.class_id = %s
+            """
+            cursor.execute(query_subj, (class_id,))
+            subjects = cursor.fetchall()
+            
+            # 3. Build Subject Requirements List
+            subject_requirements = []
+            for subj in subjects:
+                req_hours = requested_hours_map.get(str(subj['subject_id']), "2h Cours")
+                subject_requirements.append({
+                    "subject_id": subj['subject_id'],
+                    "subject_name": subj['subject_name'],
+                    "teacher_id": subj['admin_id2'],
+                    "teacher_name": subj['teacher_name'],
+                    "requested_hours": req_hours
+                })
+
+            # 4. Existing Schedule
+            existing_schedule = fetch_existing_schedule(cursor)
+
+            # 5. Build Context
+            context = {
+                "target_class": selected_class,
+                "subjects_requirements": subject_requirements,
+                "existing_schedule": existing_schedule,
+                "user_constraints": constraints
+            }
+
+            # 6. Call AI
+            print(f"Calling Gemini with Constraints: {constraints}")
+            generated_output = generate_timetable_with_gemini(api_key, context)
+            print("Gemini Response Recieved:")
+            print(generated_output)
+            print("--------------------------------------------------")
+
+            # 7. Parse & Execute SQL
+            # Try to find SQL block with or without "sql" tag, or just take the whole text if it looks like SQL
+            sql_match = re.search(r"```(?:sql)?\s*(.*?)```", generated_output, re.DOTALL | re.IGNORECASE)
+            
+            sql_script = ""
+            if sql_match:
+                sql_script = sql_match.group(1)
+            else:
+                # If no code blocks, check if the output itself starts with INSERT
+                if "INSERT INTO" in generated_output:
+                    sql_script = generated_output
+            
+            if sql_script:
+                print(f"Extracted SQL Script: {sql_script[:100]}...") # Print first 100 chars
+                statements = [s.strip() for s in sql_script.split(';') if s.strip()]
+                
+                # Execute each statement
+                count = 0
+                for stmt in statements:
+                    # simplistic check to avoid executing non-SQL lines if parsing failed
+                    if stmt.lower().startswith("insert") or stmt.lower().startswith("update") or stmt.lower().startswith("delete"):
+                        cursor.execute(stmt)
+                        count += 1
+                
+                conn.commit()
+                if count > 0:
+                    flash(f"Success! {count} slots added by AI.", "success")
+                else:
+                    flash("AI returned text but no valid INSERT statements were found.", "warning")
+            else:
+                flash("AI failed to return valid SQL (No code block found). Check terminal for raw output.", "error")
+                print("Failed output:", generated_output)
+
+    except Exception as e:
+        print(f"Error generating timetable: {e}")
+        traceback.print_exc()
+        flash(f"Error: {e}", "error")
+    finally:
+        conn.close()
+
+    return redirect(url_for('emploi', id_class_href=class_id))
+
     
 @app.route('/delete_record/<int:record_id>', methods=['GET'])
 def delete_record(record_id):

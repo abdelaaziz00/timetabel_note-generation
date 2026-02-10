@@ -46,6 +46,20 @@
     <!-- Main Content -->
     <main class="flex-grow">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-6">
+                {% for category, message in messages %}
+                <div class="p-4 rounded-md shadow-sm mb-4 
+                                {% if category == 'error' %} bg-red-50 text-red-700 border border-red-200 
+                                {% elif category == 'success' %} bg-green-50 text-green-700 border border-green-200 
+                                {% else %} bg-blue-50 text-blue-700 border border-blue-200 {% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
             {% block content %}
             <!-- Dynamic content goes here -->
             {% endblock %}
